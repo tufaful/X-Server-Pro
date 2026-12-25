@@ -106,6 +106,28 @@ jobs:
             exit 1
           fi
 
+      - name: Verify signing keystore and passwords
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/my-upload-key.jks
+        run: |
+          if ! keytool -list -keystore "$KEYSTORE_PATH" -storepass:env STORE_PASSWORD -alias upload >/dev/null 2>&1; then
+            echo "ERROR: Failed to open keystore or find alias 'upload' with STORE_PASSWORD."
+            echo "Check KEYSTORE_BASE64 and STORE_PASSWORD in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          if ! keytool -certreq -keystore "$KEYSTORE_PATH" -alias upload -storepass:env STORE_PASSWORD -keypass:env KEY_PASSWORD >/dev/null 2>&1; then
+            if keytool -certreq -keystore "$KEYSTORE_PATH" -alias upload -storepass:env STORE_PASSWORD -keypass:env STORE_PASSWORD >/dev/null 2>&1; then
+              echo "ERROR: KEY_PASSWORD secret does not match the 'upload' key inside my-upload-key.jks."
+              echo "HINT: This keystore uses the same password as STORE_PASSWORD for the 'upload' key."
+              echo "Update your GitHub Secret KEY_PASSWORD to match STORE_PASSWORD."
+            else
+              echo "ERROR: KEY_PASSWORD secret does not match the 'upload' key inside my-upload-key.jks."
+              echo "Please verify KEY_PASSWORD (and ensure there are no trailing spaces/newlines) in Settings -> Secrets and variables -> Actions."
+            fi
+            exit 1
+          fi
+
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
