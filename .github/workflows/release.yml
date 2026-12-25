@@ -57,7 +57,6 @@ jobs:
     needs: verify-web
     runs-on: ubuntu-latest
     env:
-      KEYSTORE_PATH: ${{ runner.temp }}/my-upload-key.jks
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
       STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -98,6 +97,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Decode release upload keystore
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/my-upload-key.jks
         run: |
           echo "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$KEYSTORE_PATH"
           if [ ! -s "$KEYSTORE_PATH" ]; then
@@ -109,6 +110,8 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build signed release APK and AAB
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/my-upload-key.jks
         run: ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
 
       - name: Prepare versioned artifacts and SHA-256 checksums
@@ -144,4 +147,6 @@ jobs:
 
       - name: Remove temporary signing keystore
         if: always()
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/my-upload-key.jks
         run: rm -f "$KEYSTORE_PATH"
