@@ -1,0 +1,46 @@
+# IDE & OS
+*.iml
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Gradle & Build Outputs
+.gradle/
+.kotlin/
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+.build-outputs/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.log
+
+# AI Studio Local Workspace
+.aistudio/
+
+# Local Properties & Environment Secrets
+/local.properties
+local.properties
+.env
+.env.local
+.env.*.local
+
+# Signing Keys & Firebase Config (NEVER commit release keys or secrets)
+debug.keystore
+debug.keystore.base64
+my-upload-key.jks
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+google-services.json
+app/google-services.json

@@ -1,0 +1,7 @@
+{
+  "name": "X-Server Pro",
+  "description": "X-plore style embedded HTTP Web Server and Dual-Pane Web File Manager for Android devices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

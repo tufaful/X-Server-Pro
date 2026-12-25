@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a new capability or enhancement for X-Server Pro
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or motivation
+      description: What limitation or use case would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the feature and how you expect it to behave on Android and/or Web.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Android App UI
+        - Embedded Web Explorer
+        - HTTP Server / REST API
+        - Security & Authentication
+        - Documentation / CI

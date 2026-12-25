@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>X-Web File Explorer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233b82f6'%3E%3Cpath d='M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z'/%3E%3C/svg%3E">
+</head>
+<body class="theme-dark">
+  <!-- Offline Inline SVG Icon Sprite Sheet -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <defs>
+      <symbol id="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </symbol>
+      <symbol id="ic-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+      </symbol>
+      <symbol id="ic-folder-filled" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/>
+      </symbol>
+      <symbol id="ic-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v1H2V6z"/><path d="M2 10h20l-2 9a2 2 0 0 1-2 1H6a2 2 0 0 1-2-1l-2-9z"/>
+      </symbol>
+      <symbol id="ic-folder-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/>
+      </symbol>
+      <symbol id="ic-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+      </symbol>
+      <symbol id="ic-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+      </symbol>
+      <symbol id="ic-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ic-audio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+      </symbol>
+      <symbol id="ic-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>
+      </symbol>
+      <symbol id="ic-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+      </symbol>
+      <symbol id="ic-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/>
+      </symbol>
+      <symbol id="ic-apk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="9" width="14" height="11" rx="2"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/><line x1="9" y1="3" x2="10.5" y2="5"/><line x1="15" y1="3" x2="13.5" y2="5"/>
+      </symbol>
+      <symbol id="ic-hard-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>
+      </symbol>
+      <symbol id="ic-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </symbol>
+      <symbol id="ic-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+      </symbol>
+      <symbol id="ic-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+      </symbol>
+      <symbol id="ic-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+      </symbol>
+      <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+      </symbol>
+      <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </symbol>
+      <symbol id="ic-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+      </symbol>
+      <symbol id="ic-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </symbol>
+      <symbol id="ic-dual-pane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/>
+      </symbol>
+      <symbol id="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </symbol>
+      <symbol id="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </symbol>
+      <symbol id="ic-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+      </symbol>
+      <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </symbol>
+      <symbol id="ic-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+      </symbol>
+      <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+      </symbol>
+      <symbol id="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </symbol>
+      <symbol id="ic-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/>
+      </symbol>
+      <symbol id="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </symbol>
+      <symbol id="ic-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </symbol>
+      <symbol id="ic-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"/>
+      </symbol>
+      <symbol id="ic-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+      </symbol>
+      <symbol id="ic-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+      </symbol>
+      <symbol id="ic-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </symbol>
+      <symbol id="ic-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="ic-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+        <line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="13" y2="15"/>
+      </symbol>
+      <symbol id="ic-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <!-- Classic Top Header -->
+    <header class="top-nav">
+      <div class="brand">
+        <button id="btnMobileMenu" class="btn-icon mobile-menu-btn" title="Toggle Sidebar" onclick="toggleMobileSidebar()" aria-label="Open Sidebar Menu">
+          <svg class="svg-icon" width="18" height="18"><use href="#ic-menu"/></svg>
+        </button>
+        <div class="brand-icon" onclick="loadDirectory(state.activePaneId, '/')" title="Go to Root">
+          <svg class="svg-icon" width="18" height="18"><use href="#ic-folder-filled"/></svg>
+        </div>
+        <div class="brand-text" onclick="loadDirectory(state.activePaneId, '/')">
+          <span class="brand-title">X-Web File Explorer</span>
+          <span class="brand-subtitle" id="deviceHostName">Android Device</span>
+        </div>
+      </div>
+
+      <div class="storage-badge-group">
+        <div class="storage-info">
+          <div class="storage-meta">
+            <span id="storageText">Storage: Loading...</span>
+            <span id="storagePercent" class="storage-pct"></span>
+          </div>
+          <div class="progress-bar-container">
+            <div id="storageBar" class="progress-bar" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="readOnlyBadge" class="read-only-badge" style="display: none;" title="Server is in Read-Only mode">
+          <svg class="svg-icon" width="13" height="13"><use href="#ic-lock"/></svg>
+          <span id="readOnlyBadgeLabel">Read-Only</span>
+        </span>
+        <span id="uploadOnlyBadge" class="upload-only-badge" style="display: none;" title="Server is in Upload-Only Dropbox mode">
+          <svg class="svg-icon" width="13" height="13"><use href="#ic-upload"/></svg>
+          <span id="uploadOnlyBadgeLabel">Upload-Only</span>
+        </span>
+        <button id="btnDualPane" class="btn-icon" title="Toggle Dual-Pane View">
+          <svg class="svg-icon" width="17" height="17"><use href="#ic-dual-pane"/></svg>
+          <span class="btn-label" id="dualPaneLabel">Dual Pane</span>
+        </button>
+        <button id="btnQuickText" class="btn-icon" title="Shared Clipboard / Quick Text" aria-label="Quick Text" onclick="openClipboardModal()">
+          <svg class="svg-icon" width="17" height="17"><use href="#ic-clipboard"/></svg>
+        </button>
+        <button id="btnLangToggle" class="btn-icon btn-lang" title="Switch Language (English / বাংলা)" aria-label="Switch Language" onclick="toggleLanguage()">
+          <span id="langToggleLabel">BN</span>
+        </button>
+        <button id="btnThemeToggle" class="btn-icon" title="Toggle Dark / Light Theme" aria-label="Toggle Theme">
+          <svg id="themeIcon" class="svg-icon" width="17" height="17"><use href="#ic-moon"/></svg>
+        </button>
+        <button id="btnServerInfo" class="btn-icon" title="Server & Device Info" aria-label="Server Info">
+          <svg class="svg-icon" width="17" height="17"><use href="#ic-info"/></svg>
+        </button>
+        <button id="btnLogout" class="btn-icon" title="Sign Out / Lock" aria-label="Sign Out" onclick="logoutSession()" style="display: none;">
+          <svg class="svg-icon" width="17" height="17"><use href="#ic-logout"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Upload-Only Dropbox Screen -->
+    <section id="dropboxView" class="dropbox-view" style="display: none;">
+      <div class="dropbox-card">
+        <div class="dropbox-header">
+          <div class="dropbox-icon-wrap">
+            <svg class="svg-icon" width="24" height="24"><use href="#ic-upload"/></svg>
+          </div>
+          <div>
+            <h2 id="dropboxTitle">File Drop Box</h2>
+            <p id="dropboxSubtitle">Upload files directly to this device. Browsing and downloading are turned off.</p>
+          </div>
+        </div>
+        <div id="dropboxDropzone" class="dropbox-dropzone"
+             ondragenter="handleDropboxDragEnter(event)"
+             ondragover="handleDropboxDragOver(event)"
+             ondragleave="handleDropboxDragLeave(event)"
+             ondrop="handleDropboxDrop(event)"
+             onclick="document.getElementById('dropboxFileInput').click()">
+          <svg class="svg-icon" width="32" height="32"><use href="#ic-upload"/></svg>
+          <strong id="dropboxDropTitle">Drop files here or click to select</strong>
+          <span id="dropboxLimitHint">Uploaded files are saved to the device root folder.</span>
+          <input type="file" id="dropboxFileInput" multiple style="display: none" onchange="handleDropboxFileInput(event)">
+        </div>
+        <div class="dropbox-note-section">
+          <label for="dropboxNoteInput" id="dropboxNoteLabel">Quick Text Note (Optional)</label>
+          <textarea id="dropboxNoteInput" class="dropbox-note-input" rows="3" placeholder="Send a link or short message to the device..."></textarea>
+          <div class="dropbox-note-actions">
+            <button type="button" class="btn-primary" id="btnDropboxSendNote" onclick="sendDropboxNote()">Send Note</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Dual Pane Switcher -->
+    <div id="mobilePaneSwitcher" class="mobile-pane-switcher" style="display: none;">
+      <button id="tabPane1" class="pane-tab active" onclick="switchMobilePane(1)">Pane A</button>
+      <button id="tabPane2" class="pane-tab" onclick="switchMobilePane(2)">Pane B</button>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
+      <!-- Left Classic Tree Sidebar -->
+      <aside class="tree-sidebar" id="treeSidebar">
+        <div class="sidebar-header">
+          <span>Quick Access</span>
+          <div class="sidebar-header-actions">
+            <button id="btnRefreshTree" class="btn-sm-icon" title="Refresh Directory Tree" aria-label="Refresh Tree">
+              <svg class="svg-icon" width="14" height="14"><use href="#ic-refresh"/></svg>
+            </button>
+            <button class="btn-sm-icon mobile-close-btn" onclick="closeMobileSidebar()" title="Close Sidebar" aria-label="Close Sidebar">
+              <svg class="svg-icon" width="15" height="15"><use href="#ic-close"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <nav class="quick-locations" aria-label="Quick Locations">
+          <div class="quick-link active" data-path="/">
+            <span class="ql-icon"><svg class="svg-icon" width="16" height="16"><use href="#ic-hard-drive"/></svg></span>
+            <span class="label">Internal Storage</span>
+          </div>
+          <div class="quick-link" data-path="/Download">
+            <span class="ql-icon"><svg class="svg-icon" width="16" height="16"><use href="#ic-download"/></svg></span>
+            <span class="label">Downloads</span>
+          </div>
+          <div class="quick-link" data-path="/DCIM">
+            <span class="ql-icon"><svg class="svg-icon" width="16" height="16"><use href="#ic-camera"/></svg></span>
+            <span class="label">DCIM / Camera</span>
+          </div>
+          <div class="quick-link" data-path="/Pictures">
+            <span class="ql-icon"><svg class="svg-icon" width="16" height="16"><use href="#ic-image"/></svg></span>
+            <span class="label">Pictures</span>
+          </div>
+          <div class="quick-link" data-path="/Movies">
+            <span class="ql-icon"><svg class="svg-icon" width="16" height="16"><use href="#ic-video"/></svg></span>
+            <span class="label">Movies & Videos</span>
+          </div>
+          <div class="quick-link" data-path="/Music">
+            <span class="ql-icon"><svg class="svg-icon" width="16" height="16"><use href="#ic-audio"/></svg></span>
+            <span class="label">Music</span>
+          </div>
+          <div class="quick-link" data-path="/Documents">
+            <span class="ql-icon"><svg class="svg-icon" width="16" height="16"><use href="#ic-doc"/></svg></span>
+            <span class="label">Documents</span>
+          </div>
+        </nav>
+
+        <div class="tree-header">Folders</div>
+        <div id="treeContainer" class="tree-container"></div>
+      </aside>
+
+      <!-- Explorer Panes Container -->
+      <main class="panes-container" id="panesContainer">
+        <!-- Pane 1 (Primary) -->
+        <section class="pane-view active" id="pane1" data-pane-id="1" onclick="setActivePane(1)">
+          <div class="pane-toolbar">
+            <div class="pane-nav-row">
+              <span class="pane-indicator">A</span>
+              <button class="btn-tool btn-up" id="btnUp1" onclick="navigateUp(1)" title="Parent Folder (Backspace)" aria-label="Parent Folder">
+                <svg class="svg-icon" width="15" height="15"><use href="#ic-arrow-up"/></svg>
+              </button>
+              <div class="breadcrumbs" id="breadcrumb1"></div>
+            </div>
+            <div class="pane-tools">
+              <div class="search-box" id="searchBox1">
+                <svg class="svg-icon search-icon" width="14" height="14"><use href="#ic-search"/></svg>
+                <input type="text" id="search1" placeholder="Filter files... (/)" class="search-input" autocomplete="off">
+                <button type="button" class="search-clear" id="searchClear1" onclick="clearSearch(1)" title="Clear Filter" aria-label="Clear Filter">
+                  <svg class="svg-icon" width="13" height="13"><use href="#ic-close"/></svg>
+                </button>
+              </div>
+              <button class="btn-tool btn-write-action desktop-tool" onclick="showNewFolderModal(1)" title="New Folder">
+                <svg class="svg-icon" width="15" height="15"><use href="#ic-folder-plus"/></svg>
+                <span>New Folder</span>
+              </button>
+              <button class="btn-tool btn-tool-primary btn-write-action desktop-tool" onclick="triggerUpload(1)" title="Upload Files">
+                <svg class="svg-icon" width="15" height="15"><use href="#ic-upload"/></svg>
+                <span>Upload</span>
+              </button>
+              <input type="file" id="fileInput1" multiple style="display: none" onchange="handleFileUpload(event, 1)">
+              <button class="btn-tool desktop-tool" onclick="refreshPane(1)" title="Refresh">
+                <svg class="svg-icon" width="15" height="15"><use href="#ic-refresh"/></svg>
+              </button>
+              <button class="btn-tool desktop-tool" onclick="toggleViewMode(1)" id="btnViewMode1" title="Switch List / Grid View">
+                <svg id="viewModeIcon1" class="svg-icon" width="15" height="15"><use href="#ic-grid"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Selection Batch Actions Bar -->
+          <div class="batch-bar" id="batchBar1" style="display: none;">
+            <div class="batch-count"><span id="selectedCount1">0</span> selected</div>
+            <div class="batch-actions">
+              <button class="btn-batch" onclick="downloadSelectedAsZip(1)">
+                <svg class="svg-icon" width="14" height="14"><use href="#ic-archive"/></svg>
+                <span>ZIP</span>
+              </button>
+              <button class="btn-batch btn-write-action" onclick="copySelectedToOtherPane(1)" id="btnBatchCopy1" style="display: none;">
+                <svg class="svg-icon" width="14" height="14"><use href="#ic-copy"/></svg>
+                <span>Copy to B</span>
+              </button>
+              <button class="btn-batch btn-write-action" onclick="moveSelectedToOtherPane(1)" id="btnBatchMove1" style="display: none;">
+                <svg class="svg-icon" width="14" height="14"><use href="#ic-move"/></svg>
+                <span>Move to B</span>
+              </button>
+              <button class="btn-batch btn-danger btn-write-action" onclick="deleteSelected(1)">
+                <svg class="svg-icon" width="14" height="14"><use href="#ic-trash"/></svg>
+                <span>Delete</span>
+              </button>
+              <button class="btn-batch" onclick="clearSelection(1)">
+                <svg class="svg-icon" width="14" height="14"><use href="#ic-close"/></svg>
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- File List Content Area -->
+          <div class="file-content" id="fileListContainer1"
+               ondragenter="handleDragEnter(event, 1)"
+               ondragover="handleDragOver(event, 1)"
+               ondragleave="handleDragLeave(event, 1)"
+               ondrop="handleDrop(event, 1)">
+
+            <!-- Drag & Drop Overlay -->
+            <div class="drop-overlay" id="dropOverlay1">
+              <div class="drop-overlay-card">
+                <svg class="svg-icon" width="32" height="32"><use href="#ic-upload"/></svg>
+                <strong>Drop files to upload</strong>
+                <span id="dropTargetPath1">/</span>
+              </div>
+            </div>
+
+            <table class="file-table" id="fileTable1">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" id="selectAll1" onchange="toggleSelectAll(this, 1)" aria-label="Select all"></th>
+                  <th class="col-name" onclick="sortFiles(1, 'name')">Name <span class="sort-indicator" id="sortName1"></span></th>
+                  <th class="col-size" onclick="sortFiles(1, 'size')">Size <span class="sort-indicator" id="sortSize1"></span></th>
+                  <th class="col-date" onclick="sortFiles(1, 'modified')">Modified <span class="sort-indicator" id="sortDate1"></span></th>
+                  <th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fileTbody1"></tbody>
+            </table>
+
+            <div class="file-grid" id="fileGrid1" style="display: none;"></div>
+
+            <!-- Progressive Load More Sentinel -->
+            <div class="load-more-bar" id="loadMoreBar1" style="display: none;">
+              <button class="btn-secondary btn-load-more" onclick="renderNextBatch(1)" id="loadMoreBtn1">Load more items</button>
+            </div>
+
+            <!-- Skeleton Loading State -->
+            <div class="skeleton-box" id="loadingBox1" style="display: none;">
+              <div class="skeleton-status-text" id="loadingText1">Reading storage contents...</div>
+              <div class="skeleton-list" id="skeletonRows1"></div>
+            </div>
+
+            <!-- Empty / Error State -->
+            <div class="status-box" id="emptyBox1" style="display: none;"></div>
+          </div>
+
+          <!-- Classic Footer Status Bar -->
+          <div class="pane-statusbar" id="statusBar1">
+            <span id="statusSummary1">0 items</span>
+            <span id="statusSelection1" class="status-selection"></span>
+          </div>
+        </section>
+
+        <!-- Pane 2 (Secondary - Dual Pane Mode) -->
+        <section class="pane-view" id="pane2" data-pane-id="2" style="display: none;" onclick="setActivePane(2)">
+          <div class="pane-toolbar">
+            <div class="pane-nav-row">
+              <span class="pane-indicator">B</span>
+              <button class="btn-tool btn-up" id="btnUp2" onclick="navigateUp(2)" title="Parent Folder (Backspace)" aria-label="Parent Folder">
+                <svg class="svg-icon" width="15" height="15"><use href="#ic-arrow-up"/></svg>
+              </button>
+              <div class="breadcrumbs" id="breadcrumb2"></div>
+            </div>
+            <div class="pane-tools">
+              <div class="search-box" id="searchBox2">
+                <svg class="svg-icon search-icon" width="14" height="14"><use href="#ic-search"/></svg>
+                <input type="text" id="search2" placeholder="Filter files..." class="search-input" autocomplete="off">
+                <button type="button" class="search-clear" id="searchClear2" onclick="clearSearch(2)" title="Clear Filter" aria-label="Clear Filter">
+                  <svg class="svg-icon" width="13" height="13"><use href="#ic-close"/></svg>
+                </button>
+              </div>
+              <button class="btn-tool btn-write-action desktop-tool" onclick="showNewFolderModal(2)" title="New Folder">
+                <svg class="svg-icon" width="15" height="15"><use href="#ic-folder-plus"/></svg>
+                <span>New Folder</span>
+              </button>
+              <button class="btn-tool btn-tool-primary btn-write-action desktop-tool" onclick="triggerUpload(2)" title="Upload Files">
+                <svg class="svg-icon" width="15" height="15"><use href="#ic-upload"/></svg>
+                <span>Upload</span>
+              </button>
+              <input type="file" id="fileInput2" multiple style="display: none" onchange="handleFileUpload(event, 2)">
+              <button class="btn-tool desktop-tool" onclick="refreshPane(2)" title="Refresh">
+                <svg class="svg-icon" width="15" height="15"><use href="#ic-refresh"/></svg>
+              </button>
+              <button class="btn-tool desktop-tool" onclick="toggleViewMode(2)" id="btnViewMode2" title="Switch List / Grid View">
+                <svg id="viewModeIcon2" class="svg-icon" width="15" height="15"><use href="#ic-grid"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="batch-bar" id="batchBar2" style="display: none;">
+            <div class="batch-count"><span id="selectedCount2">0</span> selected</div>
+            <div class="batch-actions">
+              <button class="btn-batch" onclick="downloadSelectedAsZip(2)">
+                <svg class="svg-icon" width="14" height="14"><use href="#ic-archive"/></svg>
+                <span>ZIP</span>
+              </button>
+              <button class="btn-batch btn-write-action" onclick="copySelectedToOtherPane(2)" id="btnBatchCopy2" style="display: none;">
+                <svg class="svg-icon" width="14" height="14"><use href="#ic-copy"/></svg>
+                <span>Copy to A</span>
+              </button>
+              <button class="btn-batch btn-write-action" onclick="moveSelectedToOtherPane(2)" id="btnBatchMove2" style="display: none;">
+                <svg class="svg-icon" width="14" height="14"><use href="#ic-move"/></svg>
+                <span>Move to A</span>
+              </button>
+              <button class="btn-batch btn-danger btn-write-action" onclick="deleteSelected(2)">
+                <svg class="svg-icon" width="14" height="14"><use href="#ic-trash"/></svg>
+                <span>Delete</span>
+              </button>
+              <button class="btn-batch" onclick="clearSelection(2)">
+                <svg class="svg-icon" width="14" height="14"><use href="#ic-close"/></svg>
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="file-content" id="fileListContainer2"
+               ondragenter="handleDragEnter(event, 2)"
+               ondragover="handleDragOver(event, 2)"
+               ondragleave="handleDragLeave(event, 2)"
+               ondrop="handleDrop(event, 2)">
+
+            <div class="drop-overlay" id="dropOverlay2">
+              <div class="drop-overlay-card">
+                <svg class="svg-icon" width="32" height="32"><use href="#ic-upload"/></svg>
+                <strong>Drop files to upload</strong>
+                <span id="dropTargetPath2">/</span>
+              </div>
+            </div>
+
+            <table class="file-table" id="fileTable2">
+              <thead>
+                <tr>
+                  <th class="col-check"><input type="checkbox" id="selectAll2" onchange="toggleSelectAll(this, 2)" aria-label="Select all"></th>
+                  <th class="col-name" onclick="sortFiles(2, 'name')">Name <span class="sort-indicator" id="sortName2"></span></th>
+                  <th class="col-size" onclick="sortFiles(2, 'size')">Size <span class="sort-indicator" id="sortSize2"></span></th>
+                  <th class="col-date" onclick="sortFiles(2, 'modified')">Modified <span class="sort-indicator" id="sortDate2"></span></th>
+                  <th class="col-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fileTbody2"></tbody>
+            </table>
+
+            <div class="file-grid" id="fileGrid2" style="display: none;"></div>
+
+            <div class="load-more-bar" id="loadMoreBar2" style="display: none;">
+              <button class="btn-secondary btn-load-more" onclick="renderNextBatch(2)" id="loadMoreBtn2">Load more items</button>
+            </div>
+
+            <div class="skeleton-box" id="loadingBox2" style="display: none;">
+              <div class="skeleton-status-text" id="loadingText2">Reading storage contents...</div>
+              <div class="skeleton-list" id="skeletonRows2"></div>
+            </div>
+
+            <div class="status-box" id="emptyBox2" style="display: none;"></div>
+          </div>
+
+          <div class="pane-statusbar" id="statusBar2">
+            <span id="statusSummary2">0 items</span>
+            <span id="statusSelection2" class="status-selection"></span>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Action Bar (One-Handed Ergonomics on Narrow Screens) -->
+    <nav id="mobileBottomBar" class="mobile-bottom-bar" aria-label="Mobile Quick Actions">
+      <!-- Default Mode Actions -->
+      <div id="mobileBarDefault" class="mobile-bar-group">
+        <button class="mobile-bar-btn" id="mobileBtnUp" onclick="navigateUp(state.activePaneId)">
+          <svg class="svg-icon" width="19" height="19"><use href="#ic-arrow-up"/></svg>
+          <span>Up</span>
+        </button>
+        <button class="mobile-bar-btn mobile-bar-primary btn-write-action" onclick="triggerUpload(state.activePaneId)">
+          <svg class="svg-icon" width="19" height="19"><use href="#ic-upload"/></svg>
+          <span>Upload</span>
+        </button>
+        <button class="mobile-bar-btn btn-write-action" onclick="showNewFolderModal(state.activePaneId)">
+          <svg class="svg-icon" width="19" height="19"><use href="#ic-folder-plus"/></svg>
+          <span>Folder</span>
+        </button>
+        <button class="mobile-bar-btn" onclick="toggleViewMode(state.activePaneId)">
+          <svg id="mobileViewIcon" class="svg-icon" width="19" height="19"><use href="#ic-grid"/></svg>
+          <span id="mobileViewLabel">Grid</span>
+        </button>
+        <button class="mobile-bar-btn" onclick="refreshPane(state.activePaneId)">
+          <svg class="svg-icon" width="19" height="19"><use href="#ic-refresh"/></svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+
+      <!-- Contextual Selection Mode Actions -->
+      <div id="mobileBarSelection" class="mobile-bar-group" style="display: none;">
+        <button class="mobile-bar-btn" onclick="downloadSelectedAsZip(state.activePaneId)">
+          <svg class="svg-icon" width="19" height="19"><use href="#ic-archive"/></svg>
+          <span>ZIP (<span id="mobileSelCount">0</span>)</span>
+        </button>
+        <button class="mobile-bar-btn btn-write-action" id="mobileBtnCopy" onclick="copySelectedToOtherPane(state.activePaneId)" style="display: none;">
+          <svg class="svg-icon" width="19" height="19"><use href="#ic-copy"/></svg>
+          <span>Copy</span>
+        </button>
+        <button class="mobile-bar-btn btn-write-action" id="mobileBtnMove" onclick="moveSelectedToOtherPane(state.activePaneId)" style="display: none;">
+          <svg class="svg-icon" width="19" height="19"><use href="#ic-move"/></svg>
+          <span>Move</span>
+        </button>
+        <button class="mobile-bar-btn mobile-bar-danger btn-write-action" onclick="deleteSelected(state.activePaneId)">
+          <svg class="svg-icon" width="19" height="19"><use href="#ic-trash"/></svg>
+          <span>Delete</span>
+        </button>
+        <button class="mobile-bar-btn" onclick="clearSelection(state.activePaneId)">
+          <svg class="svg-icon" width="19" height="19"><use href="#ic-close"/></svg>
+          <span>Clear</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Upload Floating Progress Card (Speed, ETA, Cancel) -->
+    <div id="uploadProgressContainer" class="upload-progress-container" style="display: none;">
+      <div class="upload-header">
+        <div class="upload-title-wrap">
+          <svg class="svg-icon" width="15" height="15"><use href="#ic-upload"/></svg>
+          <span id="uploadTitle">Uploading files (0/0)...</span>
+        </div>
+        <div class="upload-header-actions">
+          <button id="btnCancelUpload" onclick="cancelActiveUpload()" class="btn-upload-cancel" title="Cancel Upload">
+            <svg class="svg-icon" width="13" height="13"><use href="#ic-stop"/></svg>
+            <span>Cancel</span>
+          </button>
+          <button id="btnDismissUpload" onclick="dismissUploadBox()" class="btn-close-sm" title="Dismiss" style="display:none;">
+            <svg class="svg-icon" width="14" height="14"><use href="#ic-close"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="upload-bar-track">
+        <div id="uploadProgressBar" class="upload-bar-fill" style="width: 0%"></div>
+      </div>
+      <div class="upload-metrics">
+        <span id="uploadStatusText" class="upload-detail">Preparing transfer...</span>
+        <span id="uploadSpeedEta" class="upload-speed-eta"></span>
+      </div>
+    </div>
+
+    <!-- Floating Audio Player Dock -->
+    <div id="audioPlayerDock" class="audio-player-dock" style="display: none;">
+      <div class="audio-track-info">
+        <span class="audio-icon"><svg class="svg-icon" width="16" height="16"><use href="#ic-audio"/></svg></span>
+        <span id="audioTrackName" class="audio-name">Now Playing</span>
+      </div>
+      <audio id="globalAudioPlayer" controls></audio>
+      <button onclick="closeAudioPlayer()" class="btn-close-sm" title="Close player" aria-label="Close Audio Player">
+        <svg class="svg-icon" width="16" height="16"><use href="#ic-close"/></svg>
+      </button>
+    </div>
+
+    <!-- Video Player Modal -->
+    <div id="videoModal" class="modal" onclick="if(event.target===this) closeVideoModal()">
+      <div class="modal-content video-modal-content">
+        <div class="modal-header">
+          <h3 id="videoModalTitle">Video Player</h3>
+          <button class="modal-close" onclick="closeVideoModal()" aria-label="Close">
+            <svg class="svg-icon" width="17" height="17"><use href="#ic-close"/></svg>
+          </button>
+        </div>
+        <div class="video-container">
+          <video id="globalVideoPlayer" controls playsinline></video>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image Lightbox Modal (Touch Swipe + Keyboard Arrows) -->
+    <div id="imageModal" class="modal" onclick="if(event.target===this) closeImageModal()">
+      <div class="modal-content image-modal-content">
+        <div class="modal-header">
+          <h3 id="imageModalTitle">Image Preview</h3>
+          <div class="modal-tools">
+            <a id="imageDownloadBtn" class="btn-modal-action" download>
+              <svg class="svg-icon" width="14" height="14"><use href="#ic-download"/></svg>
+              <span>Download</span>
+            </a>
+            <button class="modal-close" onclick="closeImageModal()" aria-label="Close">
+              <svg class="svg-icon" width="17" height="17"><use href="#ic-close"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="image-viewer" id="imageViewerArea">
+          <button class="nav-arrow prev" onclick="navigateLightbox(-1)" aria-label="Previous Image">
+            <svg class="svg-icon" width="22" height="22"><use href="#ic-chevron-left"/></svg>
+          </button>
+          <img id="lightboxImage" src="" alt="Preview" draggable="false">
+          <button class="nav-arrow next" onclick="navigateLightbox(1)" aria-label="Next Image">
+            <svg class="svg-icon" width="22" height="22"><use href="#ic-chevron-right"/></svg>
+          </button>
+        </div>
+        <div class="lightbox-footer">
+          <span id="lightboxHint">Swipe or use Left / Right arrows to browse</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Text & Code Editor Modal -->
+    <div id="textEditorModal" class="modal" onclick="if(event.target===this) closeTextEditorModal()">
+      <div class="modal-content text-modal-content">
+        <div class="modal-header">
+          <h3 id="textEditorTitle">Edit File</h3>
+          <div class="modal-tools">
+            <button class="btn-modal-action btn-save btn-write-action" onclick="saveTextFile()">
+              <svg class="svg-icon" width="14" height="14"><use href="#ic-save"/></svg>
+              <span>Save</span>
+            </button>
+            <button class="modal-close" onclick="closeTextEditorModal()" aria-label="Close">
+              <svg class="svg-icon" width="17" height="17"><use href="#ic-close"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="editor-body">
+          <textarea id="textEditorContent" spellcheck="false" placeholder="Loading file content..."></textarea>
+        </div>
+        <div class="editor-footer">
+          <span id="editorStats">Lines: 0 | Characters: 0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Folder / Rename Modal -->
+    <div id="inputModal" class="modal" onclick="if(event.target===this) closeInputModal()">
+      <div class="modal-content prompt-modal-content">
+        <div class="modal-header">
+          <h3 id="inputModalTitle">Create Folder</h3>
+          <button class="modal-close" onclick="closeInputModal()" aria-label="Close">
+            <svg class="svg-icon" width="17" height="17"><use href="#ic-close"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <label id="inputModalLabel" for="inputModalField">Folder Name:</label>
+          <input type="text" id="inputModalField" class="modal-input" autofocus>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" onclick="closeInputModal()">Cancel</button>
+          <button class="btn-primary" id="inputModalConfirmBtn" onclick="confirmInputModal()">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Server & Device Info Modal -->
+    <div id="infoModal" class="modal" onclick="if(event.target===this) closeInfoModal()">
+      <div class="modal-content info-modal-content">
+        <div class="modal-header">
+          <h3>Android Device & Server Info</h3>
+          <button class="modal-close" onclick="closeInfoModal()" aria-label="Close">
+            <svg class="svg-icon" width="17" height="17"><use href="#ic-close"/></svg>
+          </button>
+        </div>
+        <div class="modal-body" id="infoModalBody">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security PIN / Authentication Modal -->
+    <div id="authModal" class="modal">
+      <div class="modal-content prompt-modal-content">
+        <div class="modal-header">
+          <div class="auth-title-row">
+            <svg class="svg-icon" width="18" height="18"><use href="#ic-lock"/></svg>
+            <h3>Authentication Required</h3>
+          </div>
+        </div>
+        <div class="modal-body">
+          <p class="auth-desc">
+            This file server is protected with a Security PIN. Enter your PIN to continue.
+          </p>
+          <label for="authPinInput" class="input-label">Security PIN / Password:</label>
+          <input type="password" id="authPinInput" class="modal-input" placeholder="Enter PIN code..." autofocus>
+          <div id="authErrorMsg" class="auth-error">Invalid PIN code. Please try again.</div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-primary" id="btnSubmitPin" onclick="submitPinLogin()">Unlock Explorer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PDF Preview Modal -->
+    <div id="pdfModal" class="modal" onclick="if(event.target===this) closePdfModal()">
+      <div class="modal-content pdf-modal-content">
+        <div class="modal-header">
+          <h3 id="pdfModalTitle">PDF Preview</h3>
+          <div class="modal-tools">
+            <a id="pdfDownloadBtn" class="btn-modal-action" download>
+              <svg class="svg-icon" width="14" height="14"><use href="#ic-download"/></svg>
+              <span id="pdfDownloadLabel">Download</span>
+            </a>
+            <button class="modal-close" onclick="closePdfModal()" aria-label="Close">
+              <svg class="svg-icon" width="17" height="17"><use href="#ic-close"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="pdf-viewer-body">
+          <iframe id="pdfViewerFrame" title="PDF Preview" src="about:blank"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared Clipboard / Quick Text Modal -->
+    <div id="clipboardModal" class="modal" onclick="if(event.target===this) closeClipboardModal()">
+      <div class="modal-content clipboard-modal-content">
+        <div class="modal-header">
+          <div class="auth-title-row">
+            <svg class="svg-icon" width="17" height="17"><use href="#ic-clipboard"/></svg>
+            <h3 id="clipboardModalTitle">Shared Clipboard</h3>
+          </div>
+          <button class="modal-close" onclick="closeClipboardModal()" aria-label="Close">
+            <svg class="svg-icon" width="17" height="17"><use href="#ic-close"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="clipboard-desc" id="clipboardModalDesc">Share links, notes, or text snippets between this browser and the Android device.</p>
+          <textarea id="clipboardTextarea" class="clipboard-textarea" rows="8" placeholder="Paste or type text here..."></textarea>
+        </div>
+        <div class="modal-footer clipboard-footer">
+          <button type="button" class="btn-secondary" id="btnClipboardCopy" onclick="copyClipboardText()">Copy</button>
+          <button type="button" class="btn-secondary btn-write-action" id="btnClipboardClear" onclick="clearClipboardText()">Clear</button>
+          <button type="button" class="btn-primary btn-write-action" id="btnClipboardSave" onclick="saveClipboardText()">Send / Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
