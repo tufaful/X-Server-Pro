@@ -134,7 +134,7 @@ jobs:
       - name: Build signed release APK and AAB
         env:
           KEYSTORE_PATH: ${{ runner.temp }}/my-upload-key.jks
-        run: ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+        run: ./gradlew assembleRelease bundleRelease --no-daemon --no-configuration-cache --stacktrace
 
       - name: Prepare versioned artifacts and SHA-256 checksums
         run: |
