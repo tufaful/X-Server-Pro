@@ -178,7 +178,11 @@ All preferences are persisted in `ServerPreferencesRepository` (`xserver_pro_set
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── API.md
+│   ├── RELEASING.md
 │   └── SECURITY.md
+├── .github/workflows/
+│   ├── ci.yml                            # Offline web checks & debug APK CI
+│   └── release.yml                       # Signed APK/AAB & GitHub Release automation
 ├── CHANGELOG.md
 └── gradle/libs.versions.toml             # Centralized dependency version catalog
 ```
@@ -192,12 +196,10 @@ All preferences are persisted in `ServerPreferencesRepository` (`xserver_pro_set
 
 ---
 
-## GitHub Publishing Note
+## CI/CD & Release Automation
 
-- Update the security advisory URL placeholder (`OWNER/REPO`) in `.github/ISSUE_TEMPLATE/config.yml` after creating your GitHub repository.
-- **CI Workflow (`.github/workflows/ci.yml`)**: On pushes and PRs, verifies offline web explorer checks, builds a debug APK, and uploads it as an artifact.
-- **Release Workflow (`.github/workflows/release.yml`)**: On `v*.*.*` or `V*.*.*` tags (including suffixes like `V1.0.0-B1`) or manual dispatch, builds signed **APK** + **AAB** with `SHA256SUMS.txt` and publishes a GitHub Release. See [docs/RELEASING.md](docs/RELEASING.md) for setup secrets (`KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`).
-- **Keystore Generator (`.github/workflows/generate-keystore.yml`)**: Manual-only helper to generate `my-upload-key.jks` (alias `upload`) and `KEYSTORE_BASE64.txt` *(use on private repositories only, then delete the run)*.
+- **Continuous Integration (`.github/workflows/ci.yml`)**: Runs on pushes and pull requests to validate embedded offline web assets and build a downloadable debug APK artifact.
+- **Release Pipeline (`.github/workflows/release.yml`)**: Triggered by `v*.*.*` / `V*.*.*` tags (including suffixes such as `V1.0.0-B1`) or manual dispatch. Builds signed **APK** and **AAB** binaries, generates `SHA256SUMS.txt`, and publishes a GitHub Release. See the [Release Guide](docs/RELEASING.md) for required repository secrets (`KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`).
 
 ---
 

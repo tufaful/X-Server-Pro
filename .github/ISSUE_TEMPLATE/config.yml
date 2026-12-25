@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security Vulnerability (Private)
-    url: https://github.com/OWNER/REPO/security/advisories/new
+    url: https://github.com/tufaful/X-Server-Pro/security/advisories/new
     about: Please report security issues privately through GitHub Security Advisories.
