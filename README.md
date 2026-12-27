@@ -32,7 +32,7 @@
 - **Live Network & Discovery**: `ConnectivityManager.NetworkCallback` refreshes active IPv4 interfaces (Wi-Fi, Hotspot, VPN/Tailscale, Ethernet) and notifications automatically; best-effort mDNS/NSD broadcasts `_http._tcp.` as `X-Server-Pro`.
 - **Live Telemetry Strip**: Shows active client count (60-second sliding window), registered mDNS service name, and total bytes sent/received inside the server hero card while running.
 - **Shared Clipboard / Quick Text Drop**: Dedicated dialog to view, paste, copy, clear, and share text snippets synced live with the web explorer.
-- **QR Code Pairing**: Generates an offline QR code for instant browser access from phones, tablets, or laptops.
+- **QR Code Pairing**: Generates a standards-compliant offline QR code (ISO/IEC 18004 via ZXing) for instant browser access from phones, tablets, or laptops.
 - **Full Configuration Persistence**: All settings persist in Jetpack DataStore (`xserver_pro_settings`) and apply live or auto-restart the running server immediately.
 - **Bilingual UI (`English` / `বাংলা`)**: Instant language toggle across the Android app and embedded web explorer, plus `System` / `Dark` / `Light` theme support.
 
@@ -68,9 +68,11 @@
 | SDK Levels | `minSdk = 24` (Android 7.0), `targetSdk = 36`, `compileSdk = 36` |
 | Java Target | Java `11` |
 | UI Framework | Jetpack Compose (BOM `2024.09.00`), Material 3 |
+| QR Generation | ZXing Core `3.5.3` (ISO/IEC 18004, offline) |
 | Persistence | Jetpack DataStore Preferences `1.1.7` |
 | Concurrency | Kotlin Coroutines `1.10.2`, `StateFlow` / `collectAsStateWithLifecycle` |
 | Server Engine | Custom multithreaded `ServerSocket` HTTP/1.1 engine (`128 KB` socket / `64 KB` stream buffers) |
+| Release Optimization | R8 minification & resource shrinking enabled; unused libraries excluded |
 | Application ID | `com.tufaful.xserverpro` |
 
 ---
@@ -182,7 +184,8 @@ All preferences are persisted in `ServerPreferencesRepository` (`xserver_pro_set
 │   └── SECURITY.md
 ├── .github/workflows/
 │   ├── ci.yml                            # Offline web checks & debug APK CI
-│   └── release.yml                       # Signed APK/AAB & GitHub Release automation
+│   ├── release.yml                       # Signed APK/AAB & GitHub Release automation
+│   └── generate-keystore.yml             # Optional manual upload keystore generator
 ├── CHANGELOG.md
 └── gradle/libs.versions.toml             # Centralized dependency version catalog
 ```
@@ -199,7 +202,8 @@ All preferences are persisted in `ServerPreferencesRepository` (`xserver_pro_set
 ## CI/CD & Release Automation
 
 - **Continuous Integration (`.github/workflows/ci.yml`)**: Runs on pushes and pull requests to validate embedded offline web assets and build a downloadable debug APK artifact.
-- **Release Pipeline (`.github/workflows/release.yml`)**: Triggered by `v*.*.*` / `V*.*.*` tags (including suffixes such as `V1.0.0-B1`) or manual dispatch. Builds signed **APK** and **AAB** binaries, generates `SHA256SUMS.txt`, and publishes a GitHub Release. See the [Release Guide](docs/RELEASING.md) for required repository secrets (`KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`).
+- **Release Pipeline (`.github/workflows/release.yml`)**: Triggered by `v*.*.*` / `V*.*.*` tags (including suffixes such as `V1.0.0-B1`) or manual dispatch. Validates signing secrets via a pre-flight `keytool` check, builds R8-shrunk signed **APK** and **AAB** binaries, generates `SHA256SUMS.txt`, and publishes a GitHub Release.
+- **Keystore Generator (`.github/workflows/generate-keystore.yml`)**: Manual (`workflow_dispatch`) helper to generate a verified `my-upload-key.jks` upload keystore (alias `upload`) and single-line `KEYSTORE_BASE64.txt` bundle artifact (expires in 1 day). See the [Release Guide](docs/RELEASING.md) for required repository secrets (`KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD`).
 
 ---
 

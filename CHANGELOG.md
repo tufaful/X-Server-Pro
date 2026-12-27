@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Standards-Compliant QR Code Generation**: Replaced the custom incomplete QR encoder in `QrCodeHelper.kt` with official **ZXing (`com.google.zxing:core:3.5.3`)** ISO/IEC 18004 encoding for reliable scanning by phone cameras and Google Lens.
+- **Keystore Generator Workflow**: Added manual GitHub Actions workflow `.github/workflows/generate-keystore.yml` to generate and verify `my-upload-key.jks` (alias `upload`) plus single-line `KEYSTORE_BASE64.txt`.
+- **Release Pre-Flight Verification**: Added fast `keytool` keystore/password verification in `.github/workflows/release.yml` before compiling release binaries.
+
+### Fixed
+- **Storage Access on Android 7–10 (API 24–29 / 32-bit Devices)**: Fixed `MainViewModel` assuming storage permission was granted on devices below Android 11. Added runtime `READ_EXTERNAL_STORAGE` / `WRITE_EXTERNAL_STORAGE` checking and request flow, App Settings fallback if permanently denied, API-aware copy and `48.dp` touch target in `PermissionCard`, and live `FileServerService.refreshStorageStats()` updates upon grant.
+- **GitHub Actions Configuration Cache Failure**: Added `--no-configuration-cache` to Gradle commands in `ci.yml` and `release.yml` to prevent AGP `ProcessNavigationXmlTask` serialization crashes on ephemeral runners.
+
+### Changed
+- **Release APK/AAB Size Optimization**: Enabled R8 minification (`isMinifyEnabled = true`) and resource shrinking (`isShrinkResources = true`) for release builds and commented out unused Firebase, Room, Retrofit, OkHttp, and Moshi dependencies in `app/build.gradle.kts`.
+
+---
+
 ## [1.0.0] - 2026-12-24
 
 ### Added

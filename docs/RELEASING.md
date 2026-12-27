@@ -8,7 +8,9 @@ This document describes the end-to-end process for signing, building, and publis
 
 `app/build.gradle.kts` reads release signing credentials from environment variables (`KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`) and expects the signing key alias **`upload`**.
 
-### 1. Generate a Release Upload Keystore Locally
+### 1. Generate a Release Upload Keystore
+
+**Option A — Locally via `keytool` (Recommended):**
 Run `keytool` on your local machine and store an encrypted offline backup of `my-upload-key.jks`:
 
 ```bash
@@ -20,7 +22,10 @@ keytool -genkeypair -v \
   -validity 10000
 ```
 
-> **Important:** Never commit `my-upload-key.jks`, `.b64` exports, or passwords to Git (blocked by `.gitignore`). Losing this keystore prevents publishing signed updates for existing installs.
+**Option B — Via GitHub Actions (`Generate Upload Keystore`):**
+If you do not have `keytool` installed locally, run **Actions → Generate Upload Keystore → Run workflow** (`.github/workflows/generate-keystore.yml`). Leave `key_password` blank to reuse `store_password` (avoids password mismatch errors). Download the `upload-keystore-bundle` artifact (auto-expires after 1 day), copy the contents of `KEYSTORE_BASE64.txt`, and store `my-upload-key.jks` safely offline.
+
+> **Important:** Never commit `my-upload-key.jks`, `.b64` exports, `KEYSTORE_BASE64.txt`, or passwords to Git (blocked by `.gitignore`). Losing this keystore prevents publishing signed updates for existing installs.
 
 ### 2. Encode the Keystore as Single-Line Base64
 
@@ -65,7 +70,8 @@ Delete the temporary `keystore.b64` file once the secret is saved.
 5. **Automated Pipeline Execution**:
    - Validates embedded web explorer syntax (`node -c`), offline asset guarantees, and cookie-only auth
    - Decodes the upload keystore into temporary runner storage (purged in `if: always()`)
-   - Builds signed **APK** (`assembleRelease`) and **App Bundle** (`bundleRelease`)
+   - Runs a fast pre-flight `keytool` check verifying alias `upload`, `STORE_PASSWORD`, and `KEY_PASSWORD`
+   - Builds R8-minified, resource-shrunk signed **APK** (`assembleRelease`) and **App Bundle** (`bundleRelease`) with `--no-configuration-cache`
    - Computes `SHA256SUMS.txt`
    - Publishes a **GitHub Release** with all artifacts and generated release notes
 

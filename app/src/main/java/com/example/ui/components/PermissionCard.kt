@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,7 +68,11 @@ fun PermissionCard(
                 )
                 Spacer(modifier = Modifier.height(1.dp))
                 Text(
-                    text = "Grant All Files Access to share device folders.",
+                    text = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        "Grant All Files Access to share device folders."
+                    } else {
+                        "Grant Storage permission to browse and share device files."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -77,6 +83,7 @@ fun PermissionCard(
             OutlinedButton(
                 onClick = onRequestPermission,
                 modifier = Modifier
+                    .minimumInteractiveComponentSize()
                     .height(38.dp)
                     .testTag("grant_permission_button"),
                 shape = RoundedCornerShape(8.dp),

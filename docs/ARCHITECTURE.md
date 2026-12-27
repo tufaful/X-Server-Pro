@@ -77,7 +77,7 @@ This document describes the architecture, runtime components, data flow, concurr
   - `ServerHeroCard.kt` — Start/Stop control, primary URL copy/open/QR, and live telemetry strip (active clients, mDNS name, bytes sent/received).
   - `SettingsDialog.kt` / `SettingsConfigCards.kt` — Tabbed configuration including Appearance (theme + language) and Access (PIN, Read-Only, Upload-Only).
   - `SharedClipboardDialog.kt` — Draft input with Paste, Copy, Clear, and Share actions synced with `GET/POST /api/clipboard`.
-  - `NetworkInterfacesCard.kt`, `StorageCard.kt`, `AccessLogsCard.kt`, `FolderPickerDialog.kt`, `QrDialog.kt`, `PermissionCard.kt`.
+  - `NetworkInterfacesCard.kt`, `StorageCard.kt`, `AccessLogsCard.kt`, `FolderPickerDialog.kt`, `QrDialog.kt`, `QrCodeHelper.kt` (ISO/IEC 18004 QR generation via **ZXing Core**), `PermissionCard.kt` (API-aware runtime prompt for Android 7–10 vs All Files Access for Android 11+).
 
 ### 3. Foreground Service Layer (`FileServerService` & `ServerTileService`)
 - **`FileServerService`**:
@@ -129,7 +129,7 @@ Enumerates active IPv4 `NetworkInterface` addresses and classifies/sorts them in
 | `FOREGROUND_SERVICE` / `FOREGROUND_SERVICE_DATA_SYNC` | Run persistent transfer service | Normal |
 | `WAKE_LOCK` | Keep CPU/Wi-Fi awake during active file transfers | Normal |
 | `POST_NOTIFICATIONS` | Display ongoing server notification & controls | Runtime (API 33+) |
-| `READ_EXTERNAL_STORAGE` / `WRITE_EXTERNAL_STORAGE` | Legacy storage access | `maxSdkVersion="32"` / `"29"` |
+| `READ_EXTERNAL_STORAGE` / `WRITE_EXTERNAL_STORAGE` | Storage access on Android 7–10 (runtime dialog with App Settings fallback) | Runtime (API 24–29), `maxSdkVersion="32"` / `"29"` |
 | `MANAGE_EXTERNAL_STORAGE` | Full device storage browsing & edits | Special permission (API 30+) |
 
 ---

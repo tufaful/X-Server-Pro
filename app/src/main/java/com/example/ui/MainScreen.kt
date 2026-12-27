@@ -1,10 +1,14 @@
 package com.example.ui
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -105,6 +109,34 @@ fun MainScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { _ -> }
 
+    var storagePermissionPermanentlyDenied by remember { mutableStateOf(false) }
+    val storagePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { _ ->
+        viewModel.checkPermissionStatus()
+        if (!viewModel.hasStoragePermission.value && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            val activity = context.findActivity()
+            val canAskRead = activity != null && ActivityCompat.shouldShowRequestPermissionRationale(
+                activity,
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            )
+            val canAskWrite = activity != null && ActivityCompat.shouldShowRequestPermissionRationale(
+                activity,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+            if (activity != null && !canAskRead && !canAskWrite) {
+                storagePermissionPermanentlyDenied = true
+                Toast.makeText(
+                    context,
+                    "Please allow Storage permission in App Settings.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        } else {
+            storagePermissionPermanentlyDenied = false
+        }
+    }
+
     LaunchedEffect(Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             try {
@@ -180,8 +212,34 @@ fun MainScreen(
         onShowQr = { viewModel.showQrCode(it) },
         onDismissQr = { viewModel.hideQrCode() },
         onClearLogs = { viewModel.clearLogs() },
-        onRequestPermission = { viewModel.requestStoragePermission(context) }
+        onRequestPermission = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                viewModel.requestStoragePermission(context)
+            } else if (storagePermissionPermanentlyDenied) {
+                viewModel.openAppSettings(context)
+            } else {
+                try {
+                    storagePermissionLauncher.launch(
+                        arrayOf(
+                            Manifest.permission.READ_EXTERNAL_STORAGE,
+                            Manifest.permission.WRITE_EXTERNAL_STORAGE
+                        )
+                    )
+                } catch (_: Exception) {
+                    viewModel.openAppSettings(context)
+                }
+            }
+        }
     )
+}
+
+private fun Context.findActivity(): Activity? {
+    var current: Context? = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return null
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

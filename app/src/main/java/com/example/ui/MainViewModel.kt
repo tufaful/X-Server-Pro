@@ -1,12 +1,15 @@
 package com.example.ui
 
+import android.Manifest
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.AppLanguage
@@ -77,14 +80,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun checkPermissionStatus() {
-        _hasStoragePermission.value = checkStoragePermissionInternal()
+        val granted = checkStoragePermissionInternal()
+        _hasStoragePermission.value = granted
+        if (granted) {
+            FileServerService.refreshStorageStats()
+        }
     }
 
     private fun checkStoragePermissionInternal(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             Environment.isExternalStorageManager()
         } else {
-            true
+            val context = getApplication<Application>()
+            val readGranted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
+            val writeGranted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
+            readGranted && writeGranted
         }
     }
 
@@ -102,7 +118,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 context.startActivity(intent)
             }
+        } else {
+            openAppSettings(context)
         }
+    }
+
+    fun openAppSettings(context: Context) {
+        try {
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:${context.packageName}")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+        } catch (_: Exception) {}
     }
 
     // --- Socket / Root Scope Settings (Persist + Seamless Auto-Restart if Running) ---

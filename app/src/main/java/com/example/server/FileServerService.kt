@@ -306,6 +306,12 @@ class FileServerService : Service() {
             _networkAddresses.value = addrs
         }
 
+        fun refreshStorageStats() {
+            val instance = runningInstance ?: return
+            val engine = instance.serverEngine ?: return
+            _storageStats.value = engine.fileManager.getStorageStats()
+        }
+
         private fun requestTileSync(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 try {
